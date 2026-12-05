@@ -31,17 +31,22 @@ jobs:
           cache-dependency-path: |
             frontend/package-lock.json
             backend/package-lock.json
+            mcp-server/package-lock.json
 
       - name: Namestitev odvisnosti
         run: |
           npm ci --prefix frontend
           npm ci --prefix backend
+          npm ci --prefix mcp-server
 
       - name: ESLint – frontend
         run: npm run lint --prefix frontend
 
       - name: ESLint – backend
         run: npm run lint --prefix backend
+
+      - name: Preverba sintakse – MCP strežnik
+        run: npm run lint --prefix mcp-server
 
   build:
     name: build
@@ -56,6 +61,7 @@ jobs:
           cache-dependency-path: |
             frontend/package-lock.json
             backend/package-lock.json
+            mcp-server/package-lock.json
 
       - name: Opozorilo, če URL backenda ni nastavljen
         if: vars.VITE_API_URL == ''
@@ -106,6 +112,7 @@ jobs:
           cache-dependency-path: |
             frontend/package-lock.json
             backend/package-lock.json
+            mcp-server/package-lock.json
 
       # Binarka MongoDB za mongodb-memory-server (~100 MB) se prenese samo ob prvem zagonu.
       - name: Predpomnilnik binarke MongoDB
@@ -118,12 +125,16 @@ jobs:
         run: |
           npm ci --prefix frontend
           npm ci --prefix backend
+          npm ci --prefix mcp-server
 
       - name: Testi – frontend
         run: npm run test:coverage --prefix frontend
 
       - name: Testi – backend
         run: npm run test:coverage --prefix backend
+
+      - name: Testi – MCP strežnik
+        run: npm test --prefix mcp-server
 
       - name: Povzetek pokritosti
         if: always()
