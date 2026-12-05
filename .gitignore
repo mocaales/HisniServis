@@ -28,3 +28,6 @@ desktop.ini
 
 # Lokalne nastavitve agenta (osebna dovoljenja)
 .claude/settings.local.json
+
+# Izhod MCP strežnika playwright (posnetki zaslona, dnevniki)
+.playwright-mcp/

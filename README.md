@@ -56,6 +56,7 @@ Projekt je pripravljen za delo s kodirnim agentom **[Claude Code](https://docs.c
 npm install -g @anthropic-ai/claude-code   # enkratna namestitev (Node.js 18+)
 npm ci --prefix backend && npm ci --prefix frontend
 export GITHUB_PERSONAL_ACCESS_TOKEN=...    # za MCP strežnik github (fine-grained PAT, samo ta repozitorij)
+npx -y playwright@1.66.0-alpha-2026-11-18 install chromium   # brskalnik za MCP strežnik playwright
 npm ci --prefix mcp-server                 # lasten MCP strežnik hisniservis
 export HISNISERVIS_EMAIL=... HISNISERVIS_GESLO=...   # račun agenta (glej mcp-server/README.md)
 claude                                     # v korenu repozitorija

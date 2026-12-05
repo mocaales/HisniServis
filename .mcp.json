@@ -10,7 +10,7 @@
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@0.0.86", "--isolated"]
+      "args": ["-y", "@playwright/mcp@0.0.86", "--isolated", "--browser", "chromium"]
     },
     "hisniservis": {
       "type": "stdio",
