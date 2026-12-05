@@ -99,7 +99,7 @@ npm run lint --prefix frontend && npm test --prefix frontend && npm run build --
 ## MCP (`.mcp.json`)
 
 - **github** – issues, PR-ji in stanje cevovoda za `mocaales/HisniServis`. Žeton iz okoljske spremenljivke `GITHUB_PERSONAL_ACCESS_TOKEN` (nikoli v datoteki).
-- **playwright** – brskalnik za preverjanje UI na http://localhost:5173 po spremembi strani.
+- **playwright** – brskalnik (Chromium) za preverjanje UI na http://localhost:5173 po spremembi strani.
 - **hisniservis** – lasten strežnik (`mcp-server/`): agent *uporablja* aplikacijo (odprta popravila, profil izvajalca, oddaja ponudbe, objava popravila). Prijava z ločenim računom agenta iz `HISNISERVIS_EMAIL`/`HISNISERVIS_GESLO` (`HISNISERVIS_API_URL`, privzeto lokalni backend). Pred pisanjem preberi vir `hisniservis://racun` (vloga). Ko spremeniš API, posodobi orodja in `src/viri.js`.
 
 ## Skills (`.claude/skills/`)
@@ -117,6 +117,6 @@ npm run lint --prefix frontend && npm test --prefix frontend && npm run build --
 - `npm test` v backendu ob prvem zagonu prenese ~100 MB binarke MongoDB; časovne omejitve testov so zato visoke, ne zmanjšuj jih.
 - Backend testi odpirajo lokalna vrata (MongoDB v pomnilniku): v peskovniku Claude Code padejo z `listen EPERM`, dokler ni nastavljen `sandbox.network.allowLocalBinding: true`.
 - Na macOS vrata 5000 zaseda AirPlay (odgovor `403`, `Server: AirTunes`) – za ročno preverjanje API-ja zaženi backend s `PORT=5050` in frontend z `VITE_API_URL=http://localhost:5050`.
-- Playwright MCP potrebuje nameščen Google Chrome; če ga ni (`Chromium distribution 'chrome' is not found`), API preveri s `curl` in uporabnika prosi za `npx playwright install chrome`.
+- Playwright MCP teče na Chromiumu (`--browser chromium`), ker namestitev Google Chroma zahteva `sudo`. Brskalnik enkrat namesti z `npx -y playwright@1.66.0-alpha-2026-11-18 install chromium` (različica mora ustrezati `@playwright/mcp@0.0.86`). Posnetki se shranijo v `.playwright-mcp/` v projektu (ignorirano v gitu).
 - Nov MCP strežnik v `.mcp.json` se naloži šele ob ponovnem zagonu Claude Code; za takojšen preizkus uporabi `claude -p "…" --mcp-config .mcp.json --strict-mcp-config --allowedTools "mcp__hisniservis__*"` (primer: `mcp-server/primer-seje.md`).
 - Javna točka z neobvezno prijavo (npr. `GET /api/izvajalci/:id`) ne uporablja `preveriJWT` (ta vrne 401), ampak žeton preveri sama in ob napaki uporabnika obravnava kot gosta.
