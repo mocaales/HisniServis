@@ -1,6 +1,6 @@
 # AGENTS.md – HišniServis
 
-Spletna aplikacija, ki povezuje stanovalce z izvajalci hišnih popravil. Monorepo z dvema ločenima npm projektoma: `frontend/` (React 19 + Vite) in `backend/` (Node.js + Express 5 + MongoDB/Mongoose, JWT). Jezik kode, UI, sporočil API-ja, testov in dokumentacije je **slovenščina**.
+Spletna aplikacija, ki povezuje stanovalce z izvajalci hišnih popravil. Monorepo s tremi ločenimi npm projekti: `frontend/` (React 19 + Vite), `backend/` (Node.js + Express 5 + MongoDB/Mongoose, JWT) in `mcp-server/` (MCP strežnik nad API-jem, ADR 0008). Jezik kode, UI, sporočil API-ja, testov in dokumentacije je **slovenščina**.
 
 ## Ukazi
 
@@ -17,6 +17,7 @@ Node.js 24 (enako kot CI). Vsi ukazi se poganjajo iz korena repozitorija.
 
 - Lokalna MongoDB: `docker compose up -d mongodb` (replica set, ker izbira ponudbe uporablja transakcije).
 - Backend testi **ne potrebujejo** Dockerja ali `.env`: uporabljajo `mongodb-memory-server` (prvi zagon prenese binarko MongoDB).
+- MCP strežnik: `npm ci --prefix mcp-server`, `npm run lint --prefix mcp-server`, `npm test --prefix mcp-server` (node:test, brez backenda). Zagon in orodja: `mcp-server/README.md`.
 - Posamezen test: `npx vitest run tests/zgodovina.test.js` v mapi `backend/` oziroma `frontend/`.
 
 ## Struktura
@@ -34,6 +35,7 @@ frontend/src/
   config.js         API_URL iz VITE_API_URL
   pages/            strani (.jsx + .css z isto osnovo imena)
   tests/            Vitest + Testing Library; pomocniki.js (zamenjajFetch)
+mcp-server/src/     MCP strežnik: streznik.js (orodja, viri), odjemalec.js (REST + JWT)
 docs/               projektna dokumentacija (glej spodaj)
 deploy/             Dockerfile in nginx za Render
 .github/workflows/  CI/CD cevovod (lint, build, test, deploy)
@@ -83,7 +85,7 @@ npm run lint --prefix frontend && npm test --prefix frontend && npm run build --
 - `.env`, `.env.*` (razen `.env.example`) – skrivnosti; jih tudi **ne beri**.
 - `backend/models/` – sprememba sheme je migracija podatkov v obstoječi bazi (Atlas).
 - `package.json` odvisnosti in `package-lock.json` – nove knjižnice samo s potrditvijo (in ADR, če gre za večjo odločitev).
-- `docs/adr/0001–0007` – sprejete odločitve; spremembo zapiši kot nov ADR.
+- `docs/adr/0001–0008` – sprejete odločitve; spremembo zapiši kot nov ADR.
 - `.claude/settings.json`, `.mcp.json` – varnostne omejitve agenta.
 
 ## Varnostne omejitve (`.claude/settings.json`)
@@ -98,6 +100,7 @@ npm run lint --prefix frontend && npm test --prefix frontend && npm run build --
 
 - **github** – issues, PR-ji in stanje cevovoda za `mocaales/HisniServis`. Žeton iz okoljske spremenljivke `GITHUB_PERSONAL_ACCESS_TOKEN` (nikoli v datoteki).
 - **playwright** – brskalnik za preverjanje UI na http://localhost:5173 po spremembi strani.
+- **hisniservis** – lasten strežnik (`mcp-server/`): agent *uporablja* aplikacijo (odprta popravila, profil izvajalca, oddaja ponudbe, objava popravila). Prijava z ločenim računom agenta iz `HISNISERVIS_EMAIL`/`HISNISERVIS_GESLO` (`HISNISERVIS_API_URL`, privzeto lokalni backend). Pred pisanjem preberi vir `hisniservis://racun` (vloga). Ko spremeniš API, posodobi orodja in `src/viri.js`.
 
 ## Skills (`.claude/skills/`)
 

@@ -11,6 +11,16 @@
       "type": "stdio",
       "command": "npx",
       "args": ["-y", "@playwright/mcp@0.0.86", "--isolated"]
+    },
+    "hisniservis": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["mcp-server/src/index.js"],
+      "env": {
+        "HISNISERVIS_API_URL": "${HISNISERVIS_API_URL:-http://localhost:5000}",
+        "HISNISERVIS_EMAIL": "${HISNISERVIS_EMAIL}",
+        "HISNISERVIS_GESLO": "${HISNISERVIS_GESLO}"
+      }
     }
   }
 }
