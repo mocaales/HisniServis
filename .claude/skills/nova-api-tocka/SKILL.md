@@ -60,6 +60,7 @@ Pravila:
 - Lastništvo preveri s `dokument.stanovalec.toString() === req.uporabnik.id` → `403`.
 - Spremembe statusa z `findOneAndUpdate({ _id, status: trenutni }, ...)` za zaščito pred tekmovanjem → `409`, če vrne `null`.
 - `_id` preslikaj v `id`.
+- **Javna točka z neobvezno prijavo** (gost vidi manj, prijavljen več – npr. `GET /api/izvajalci/:id`): ne uporabi `preveriJWT` (vrne 401). Žeton preveri v routerju z `jwt.verify(..., { algorithms: ["HS256"] })` v `try/catch`; neveljaven žeton = gost. Polja v odgovor prepiši z belo listo, nikoli celega dokumenta. Testi: gost, prijavljen, neveljaven žeton.
 
 ## 4. Preverjanje
 

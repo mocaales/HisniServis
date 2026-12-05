@@ -5,6 +5,7 @@ import authRoutes from "./routes/authRoutes.js";
 import roleRoutes from "./routes/roleRoutes.js";
 import popravilaRoutes from "./routes/popravila.js";
 import ponudbeRoutes from "./routes/ponudbe.js";
+import izvajalciRoutes from "./routes/izvajalci.js";
 
 // Dovoljeni izvori frontenda (CORS_ORIGIN, več vrednosti ločenih z vejico).
 const dovoljeniIzvori = (process.env.CORS_ORIGIN || "http://localhost:5173")
@@ -21,6 +22,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/roles", roleRoutes);
 app.use("/api/popravila", popravilaRoutes);
 app.use("/api/ponudbe", ponudbeRoutes);
+app.use("/api/izvajalci", izvajalciRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({
