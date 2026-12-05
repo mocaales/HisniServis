@@ -15,6 +15,7 @@ import PodrobnostiPopravila from "./pages/PodrobnostiPopravila";
 import PrejetePonudbe from "./pages/PrejetePonudbe";
 import PotrjenePonudbe from "./pages/PotrjenePonudbe";
 import ZgodovinaPopravil from "./pages/ZgodovinaPopravil";
+import ProfilIzvajalca from "./pages/ProfilIzvajalca";
 
 import { API_URL } from "./config";
 
@@ -292,6 +293,17 @@ function App() {
           ) : (
             <Navigate to="/login" replace />
           )
+        }
+      />
+
+      {/* Javni profil izvajalca (US-13) – dostopen tudi gostu. */}
+      <Route
+        path="/izvajalci/:id"
+        element={
+          <ProfilIzvajalca
+            uporabnik={prijava.uporabnik}
+            token={prijava.token}
+          />
         }
       />
 

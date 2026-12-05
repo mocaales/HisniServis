@@ -549,3 +549,15 @@
     padding: 16px;
   }
 }
+
+/* Povezava na profil izvajalca (US-13). */
+.pr-provider-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #b9ccd3;
+  text-underline-offset: 3px;
+}
+
+.pr-provider-link:hover {
+  color: #008579;
+}

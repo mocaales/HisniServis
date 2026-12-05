@@ -25,7 +25,7 @@ Node.js 24 (enako kot CI). Vsi ukazi se poganjajo iz korena repozitorija.
 backend/
   app.js            Express aplikacija (poti, CORS) – uvaža jo tudi test
   server.js         povezava z MongoDB + zagon (bere .env)
-  routes/           REST poti: authRoutes, popravila, ponudbe, roleRoutes
+  routes/           REST poti: authRoutes, popravila, ponudbe, izvajalci, roleRoutes
   models/           Mongoose sheme: Uporabnik, Popravilo, Ponudba
   middleware/       preveriJWT (req.uporabnik), preveriVlogo(...vloge)
   tests/            Vitest + Supertest; setup.js (baza v pomnilniku), pomocniki.js
@@ -112,3 +112,7 @@ npm run lint --prefix frontend && npm test --prefix frontend && npm run build --
 - Vloge `Administrator` ni mogoče registrirati prek API-ja (400) – v testih uporabi `ustvariAdministratorja()` iz `tests/pomocniki.js`.
 - Datoteka strani v `pages/` sme izvažati samo komponento (`react-refresh/only-export-components`); skupne konstante daj v ločeno datoteko ali jih ne izvažaj.
 - `npm test` v backendu ob prvem zagonu prenese ~100 MB binarke MongoDB; časovne omejitve testov so zato visoke, ne zmanjšuj jih.
+- Backend testi odpirajo lokalna vrata (MongoDB v pomnilniku): v peskovniku Claude Code padejo z `listen EPERM`, dokler ni nastavljen `sandbox.network.allowLocalBinding: true`.
+- Na macOS vrata 5000 zaseda AirPlay (odgovor `403`, `Server: AirTunes`) – za ročno preverjanje API-ja zaženi backend s `PORT=5050` in frontend z `VITE_API_URL=http://localhost:5050`.
+- Playwright MCP potrebuje nameščen Google Chrome; če ga ni (`Chromium distribution 'chrome' is not found`), API preveri s `curl` in uporabnika prosi za `npx playwright install chrome`.
+- Javna točka z neobvezno prijavo (npr. `GET /api/izvajalci/:id`) ne uporablja `preveriJWT` (ta vrne 401), ampak žeton preveri sama in ob napaki uporabnika obravnava kot gosta.

@@ -27,7 +27,7 @@ Cevovod [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) (GitHub Act
 |---|---|
 | **lint** | ESLint za frontend (`frontend/eslint.config.js`) in backend (`backend/eslint.config.js`). Vsaka napaka ali opozorilo podre job. |
 | **build** | Zgradi frontend (`vite build`, URL backenda iz spremenljivke `VITE_API_URL`) in pripravi paket backenda s produkcijskimi odvisnostmi. Odvisnosti npm so predpomnjene (`actions/setup-node`, `cache: npm`). Rezultata sta artefakta `frontend-dist` in `backend-dist`. |
-| **test** | Vitest za frontend (Testing Library, 15 testov) in backend (Supertest + MongoDB v pomnilniku, 25 testov). Poročilo o pokritosti je artefakt `coverage-report`, povzetek pa je v povzetku zagona. Binarka MongoDB je predpomnjena (`actions/cache`). |
+| **test** | Vitest za frontend (Testing Library, 20 testov) in backend (Supertest + MongoDB v pomnilniku, 32 testov). Poročilo o pokritosti je artefakt `coverage-report`, povzetek pa je v povzetku zagona. Binarka MongoDB je predpomnjena (`actions/cache`). |
 | **deploy** | Samo ob pushu na `main` in ko `lint`, `build` in `test` uspejo. V okolju `production` prenese artefakta iz joba build, ju brez ponovne gradnje zapakira v Docker sliki (`deploy/`), ju objavi na GitHub Container Registry in prek deploy hookov namesti na Render. Na koncu preveri, ali sta frontend in `/api/health` dostopna. |
 
 Namestitev: frontend in backend sta ločeni storitvi Render (Docker slike), podatkovna baza je MongoDB Atlas. Navodila za nastavitev so v [docs/NAMESTITEV-RENDER.md](docs/NAMESTITEV-RENDER.md), lokalni zagon pa v [docs/LOKALNI_ZAGON.md](docs/LOKALNI_ZAGON.md).
@@ -71,5 +71,5 @@ Ob prvem zagonu Claude Code vpraša za zaupanje projektu in odobritev MCP strež
 | [`.claude/hooks/lint-spremenjeno.sh`](.claude/hooks/lint-spremenjeno.sh) | Po vsakem urejanju `.js`/`.jsx` v `frontend/` ali `backend/` zažene `eslint --fix` na tej datoteki; preostale napake vrne agentu. |
 | [`.claude/skills/`](.claude/skills/) | Ponovljivi postopki: `nova-api-tocka`, `nova-stran`, `pisanje-testov`, `pisanje-adr` (s skripto `nov-adr.sh`). |
 | [`.mcp.json`](.mcp.json) | MCP strežnika `github` (issues, PR, stanje CI; žeton iz `GITHUB_PERSONAL_ACCESS_TOKEN`) in `playwright` (preverjanje UI v brskalniku). |
-| [`docs/specs/`](docs/specs/) | Specifikacijski tok `spec.md` → `plan.md` → `tasks.md` za posamezno funkcionalnost (npr. [001 – zgodovina popravil](docs/specs/001-zgodovina-popravil/)). |
+| [`docs/specs/`](docs/specs/) | Specifikacijski tok `spec.md` → `plan.md` → `tasks.md` za posamezno funkcionalnost (npr. [001 – zgodovina popravil](docs/specs/001-zgodovina-popravil/), [002 – profil izvajalca](docs/specs/002-profil-izvajalca/)). |
 | [`docs/`](docs/) | Uporabniške zgodbe, podatkovni model, arhitektura, ADR, wireframes – agent jih bere po tabeli v `AGENTS.md`. |

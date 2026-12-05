@@ -571,9 +571,16 @@ const potrdiZakljucek = async (ponudba) => {
                       <div>
                         <small>Izvajalec</small>
                         <strong>
-                          {ponudba.izvajalec
-                            ? `${ponudba.izvajalec.ime} ${ponudba.izvajalec.priimek}`
-                            : "Neznan izvajalec"}
+                          {ponudba.izvajalec ? (
+                            <Link
+                              to={`/izvajalci/${ponudba.izvajalec.id}`}
+                              className="pr-provider-link"
+                            >
+                              {`${ponudba.izvajalec.ime} ${ponudba.izvajalec.priimek}`}
+                            </Link>
+                          ) : (
+                            "Neznan izvajalec"
+                          )}
                         </strong>
                       </div>
                     </div>
