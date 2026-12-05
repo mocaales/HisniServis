@@ -1,0 +1,24 @@
+{
+  "name": "hisniservis-mcp",
+  "version": "1.0.0",
+  "description": "MCP strežnik, prek katerega kodirni agent uporablja API aplikacije HišniServis.",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "hisniservis-mcp": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "inspector": "npx @modelcontextprotocol/inspector node src/index.js",
+    "lint": "node --check src/index.js && node --check src/odjemalec.js && node --check src/streznik.js && node --check src/viri.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

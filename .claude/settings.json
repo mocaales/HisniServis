@@ -105,5 +105,5 @@
     ]
   },
   "enableAllProjectMcpServers": false,
-  "enabledMcpjsonServers": ["github", "playwright"]
+  "enabledMcpjsonServers": ["github", "playwright", "hisniservis"]
 }

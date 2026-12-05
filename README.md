@@ -56,6 +56,8 @@ Projekt je pripravljen za delo s kodirnim agentom **[Claude Code](https://docs.c
 npm install -g @anthropic-ai/claude-code   # enkratna namestitev (Node.js 18+)
 npm ci --prefix backend && npm ci --prefix frontend
 export GITHUB_PERSONAL_ACCESS_TOKEN=...    # za MCP strežnik github (fine-grained PAT, samo ta repozitorij)
+npm ci --prefix mcp-server                 # lasten MCP strežnik hisniservis
+export HISNISERVIS_EMAIL=... HISNISERVIS_GESLO=...   # račun agenta (glej mcp-server/README.md)
 claude                                     # v korenu repozitorija
 ```
 
@@ -70,6 +72,7 @@ Ob prvem zagonu Claude Code vpraša za zaupanje projektu in odobritev MCP strež
 | [`.claude/settings.json`](.claude/settings.json) | Dovoljeni, prepovedani (`rm -rf`, `git push --force`, branje `.env`, ključev …) in potrjevanja potrebni ukazi ter urejanje (`.github/workflows/`, `deploy/`, modeli). Hook `PostToolUse`. |
 | [`.claude/hooks/lint-spremenjeno.sh`](.claude/hooks/lint-spremenjeno.sh) | Po vsakem urejanju `.js`/`.jsx` v `frontend/` ali `backend/` zažene `eslint --fix` na tej datoteki; preostale napake vrne agentu. |
 | [`.claude/skills/`](.claude/skills/) | Ponovljivi postopki: `nova-api-tocka`, `nova-stran`, `pisanje-testov`, `pisanje-adr` (s skripto `nov-adr.sh`). |
-| [`.mcp.json`](.mcp.json) | MCP strežnika `github` (issues, PR, stanje CI; žeton iz `GITHUB_PERSONAL_ACCESS_TOKEN`) in `playwright` (preverjanje UI v brskalniku). |
+| [`.mcp.json`](.mcp.json) | MCP strežniki `github` (issues, PR, stanje CI; žeton iz `GITHUB_PERSONAL_ACCESS_TOKEN`), `playwright` (preverjanje UI v brskalniku) in lasten `hisniservis`. |
+| [`mcp-server/`](mcp-server/) | Lasten MCP strežnik, prek katerega agent uporablja aplikacijo (6 orodij, 2 vira; račun agenta iz `HISNISERVIS_EMAIL`/`HISNISERVIS_GESLO`). Zagon, orodja in primer: [`mcp-server/README.md`](mcp-server/README.md). |
 | [`docs/specs/`](docs/specs/) | Specifikacijski tok `spec.md` → `plan.md` → `tasks.md` za posamezno funkcionalnost (npr. [001 – zgodovina popravil](docs/specs/001-zgodovina-popravil/), [002 – profil izvajalca](docs/specs/002-profil-izvajalca/)). |
 | [`docs/`](docs/) | Uporabniške zgodbe, podatkovni model, arhitektura, ADR, wireframes – agent jih bere po tabeli v `AGENTS.md`. |
