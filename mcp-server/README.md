@@ -59,6 +59,8 @@ Neveljavni argumenti se zavrnejo, preden strežnik pokliče API. Napake backenda
 
 ## Primer uporabe z agentom
 
+**Celoten zapis resnične seje Claude Code, ki je strežnik naložil iz `.mcp.json` in sam poklical vir `racun` ter orodji `seznam_odprtih_popravil` in `oddaj_ponudbo`, je v [`primer-seje.md`](primer-seje.md).** Spodaj je povzetek.
+
 Naloga za Claude Code (račun agenta ima vlogo `Izvajalec`):
 
 > *»Prek MCP strežnika hisniservis poišči odprta vodovodna popravila v Mariboru in za najnovejše oddaj ponudbo 85,50 €, rok 1 dan, opis ›Zamenjava kartuše in tesnil.‹«*
@@ -97,4 +99,5 @@ mcp-server/
   src/viri.js        besedilo vira podatkovni-model
   test/              node:test + InMemoryTransport, lažen backend
   .env.example       primer okoljskih spremenljivk (brez gesla)
+  primer-seje.md     zapis seje Claude Code, ki uporablja ta strežnik
 ```

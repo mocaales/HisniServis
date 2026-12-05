@@ -118,4 +118,5 @@ npm run lint --prefix frontend && npm test --prefix frontend && npm run build --
 - Backend testi odpirajo lokalna vrata (MongoDB v pomnilniku): v peskovniku Claude Code padejo z `listen EPERM`, dokler ni nastavljen `sandbox.network.allowLocalBinding: true`.
 - Na macOS vrata 5000 zaseda AirPlay (odgovor `403`, `Server: AirTunes`) – za ročno preverjanje API-ja zaženi backend s `PORT=5050` in frontend z `VITE_API_URL=http://localhost:5050`.
 - Playwright MCP potrebuje nameščen Google Chrome; če ga ni (`Chromium distribution 'chrome' is not found`), API preveri s `curl` in uporabnika prosi za `npx playwright install chrome`.
+- Nov MCP strežnik v `.mcp.json` se naloži šele ob ponovnem zagonu Claude Code; za takojšen preizkus uporabi `claude -p "…" --mcp-config .mcp.json --strict-mcp-config --allowedTools "mcp__hisniservis__*"` (primer: `mcp-server/primer-seje.md`).
 - Javna točka z neobvezno prijavo (npr. `GET /api/izvajalci/:id`) ne uporablja `preveriJWT` (ta vrne 401), ampak žeton preveri sama in ob napaki uporabnika obravnava kot gosta.
