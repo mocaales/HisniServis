@@ -39,6 +39,13 @@ REPOSITORY_SEMGREP_RULESETS:
   - p/secrets
   - p/owasp-top-ten
   - .semgrep/agent-bliznjice.yml
+# OCaml 5 v Semgrepu se ob neomejenem skladu (GitHub runner) sesuje s »Failed to
+# allocate signal stack for domain 0«; enak ovoj ima novejša slika MegaLinterja.
+REPOSITORY_SEMGREP_CLI_EXECUTABLE:
+  - sh
+  - -c
+  - 'case "$(ulimit -s)" in unlimited) ulimit -s 65536 ;; esac; exec semgrep "$@"'
+  - semgrep
 REPOSITORY_SEMGREP_ARGUMENTS:
   - --metrics=off
   # Akcije namerno pripenjamo na glavno različico (@vN), enako kot obstoječi cevovod.
@@ -46,9 +53,13 @@ REPOSITORY_SEMGREP_ARGUMENTS:
   - yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
 # --- Trivy: znane ranljivosti v odvisnostih frontenda, backenda (in MCP/E2E) ---
-REPOSITORY_TRIVY_ARGUMENTS:
+# Navodilo zahteva ranljivosti v odvisnostih (ne pregleda Dockerfile/IaC): privzeti
+# »--scanners vuln,misconfig« zamenjamo z ranljivostmi in skrivnostmi.
+REPOSITORY_TRIVY_COMMAND_REMOVE_ARGUMENTS:
   - --scanners
-  - vuln,secret
+  - vuln,misconfig
+REPOSITORY_TRIVY_ARGUMENTS:
+  - --scanners=vuln,secret
   - --severity
   - HIGH,CRITICAL
   - --ignore-unfixed
