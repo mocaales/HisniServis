@@ -1,0 +1,15 @@
+{
+  "name": "e2e",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "E2E testi HišniServis (Playwright)",
+  "scripts": {
+    "test": "playwright test",
+    "lint": "node --check zagon-backenda.js && node --check porocilo.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "mongodb-memory-server": "^11.5.0"
+  }
+}
