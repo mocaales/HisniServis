@@ -1,0 +1,13 @@
+# Lasten seznam (nadomesti privzetega, ki izloči mape tests/ – pravilo
+# preskoceni-ali-izolirani-test mora pregledati prav teste).
+node_modules/
+dist/
+build/
+coverage/
+megalinter-reports/
+e2e/test-results/
+e2e/playwright-report/
+*.min.js
+package-lock.json
+# Testni primeri pravil vsebujejo namerne kršitve.
+.semgrep/agent-bliznjice.js

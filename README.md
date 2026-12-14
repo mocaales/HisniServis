@@ -17,18 +17,23 @@ HišniServis je spletna aplikacija, ki povezuje stanovalce z izvajalci hišnih p
 - **Avtentikacija:** JSON Web Tokens (JWT)
 - **Zgoščevanje gesel:** bcrypt
 - **Paketni upravljalnik:** npm
+- **Testiranje:** Vitest, Testing Library, Supertest, Playwright (E2E)
+- **Analiza kode:** ESLint, MegaLinter (JSCPD, Semgrep, Trivy), Snyk Agent Scan
 - **Razvojna orodja:** Visual Studio Code, Git, GitHub
 
 ## CI/CD cevovod
 
-Cevovod [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) (GitHub Actions) se zažene ob vsakem pull requestu v `main` in ob vsakem pushu na `main`. Spremembe se razvijajo v ločenih vejah in v `main` združujejo prek pull requestov; veja `main` zahteva uspešne preverbe `lint`, `build` in `test`.
+Cevovod [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) (GitHub Actions) se zažene ob vsakem pull requestu v `main` in ob vsakem pushu na `main`. Spremembe se razvijajo v ločenih vejah in v `main` združujejo prek pull requestov; veja `main` zahteva uspešne preverbe `lint`, `build`, `test`, `e2e` in `megalinter`. Rezultati E2E, MegaLinterja in pregleda agenta so objavljeni kot komentarji na PR.
 
 | Faza | Kaj naredi |
 |---|---|
 | **lint** | ESLint za frontend (`frontend/eslint.config.js`) in backend (`backend/eslint.config.js`). Vsaka napaka ali opozorilo podre job. |
 | **build** | Zgradi frontend (`vite build`, URL backenda iz spremenljivke `VITE_API_URL`) in pripravi paket backenda s produkcijskimi odvisnostmi. Odvisnosti npm so predpomnjene (`actions/setup-node`, `cache: npm`). Rezultata sta artefakta `frontend-dist` in `backend-dist`. |
 | **test** | Vitest za frontend (Testing Library, 20 testov) in backend (Supertest + MongoDB v pomnilniku, 32 testov). Poročilo o pokritosti je artefakt `coverage-report`, povzetek pa je v povzetku zagona. Binarka MongoDB je predpomnjena (`actions/cache`). |
-| **deploy** | Samo ob pushu na `main` in ko `lint`, `build` in `test` uspejo. V okolju `production` prenese artefakta iz joba build, ju brez ponovne gradnje zapakira v Docker sliki (`deploy/`), ju objavi na GitHub Container Registry in prek deploy hookov namesti na Render. Na koncu preveri, ali sta frontend in `/api/health` dostopna. |
+| **e2e** | Pet E2E testov s Playwright (`e2e/`): registracija in prijava, objava popravila, oddaja ponudbe, izbira ponudbe, zaključek in zgodovina. Playwright sam zažene MongoDB v pomnilniku, backend in frontend. Ob padcu se video neuspelega testa naloži kot artefakt `e2e-posnetki`, povezava do njega pa je v komentarju na PR. |
+| **megalinter** | [MegaLinter](https://megalinter.io) po [`.mega-linter.yml`](.mega-linter.yml) na spremenjeni kodi: ESLint (JS/JSX – potencialne napake, kompleksnost), JSCPD (podvajanje, prag 3 %), Semgrep (varnostna pravila za Node.js/Express/React in lastna pravila za bližnjice agentov v [`.semgrep/`](.semgrep/)) in Trivy (ranljive odvisnosti). Rezultat je komentar na PR in artefakt `megalinter-reports`. |
+| **agent-scan** | Ločen workflow [`agent-scan.yml`](.github/workflows/agent-scan.yml) samo ob spremembi `SKILL.md`, `.claude/skills/`, `.mcp.json` ali `.github/mcp.json`: Snyk Agent Scan brez zagona MCP strežnikov; rezultat je komentar na PR. Potrebuje secret `SNYK_TOKEN`. |
+| **deploy** | Samo ob pushu na `main` in ko `lint`, `build`, `test`, `e2e` in `megalinter` uspejo. V okolju `production` prenese artefakta iz joba build, ju brez ponovne gradnje zapakira v Docker sliki (`deploy/`), ju objavi na GitHub Container Registry in prek deploy hookov namesti na Render. Na koncu preveri, ali sta frontend in `/api/health` dostopna. |
 
 Namestitev: frontend in backend sta ločeni storitvi Render (Docker slike), podatkovna baza je MongoDB Atlas. Navodila za nastavitev so v [docs/NAMESTITEV-RENDER.md](docs/NAMESTITEV-RENDER.md), lokalni zagon pa v [docs/LOKALNI_ZAGON.md](docs/LOKALNI_ZAGON.md).
 
@@ -72,7 +77,7 @@ Ob prvem zagonu Claude Code vpraša za zaupanje projektu in odobritev MCP strež
 | [`CLAUDE.md`](CLAUDE.md) | Samo `@AGENTS.md` – Claude Code tako naloži ista navodila. |
 | [`.claude/settings.json`](.claude/settings.json) | Dovoljeni, prepovedani (`rm -rf`, `git push --force`, branje `.env`, ključev …) in potrjevanja potrebni ukazi ter urejanje (`.github/workflows/`, `deploy/`, modeli). Hook `PostToolUse`. |
 | [`.claude/hooks/lint-spremenjeno.sh`](.claude/hooks/lint-spremenjeno.sh) | Po vsakem urejanju `.js`/`.jsx` v `frontend/` ali `backend/` zažene `eslint --fix` na tej datoteki; preostale napake vrne agentu. |
-| [`.claude/skills/`](.claude/skills/) | Ponovljivi postopki: `nova-api-tocka`, `nova-stran`, `pisanje-testov`, `pisanje-adr` (s skripto `nov-adr.sh`). |
+| [`.claude/skills/`](.claude/skills/) | Ponovljivi postopki: `nova-api-tocka`, `nova-stran`, `pisanje-testov`, `pisanje-adr` (s skripto `nov-adr.sh`), `preverjanje-skladnosti` (pregled združenega PR proti spec in ADR; primer [`docs/skladnost/PR-8.md`](docs/skladnost/PR-8.md)). |
 | [`.mcp.json`](.mcp.json) | MCP strežniki `github` (issues, PR, stanje CI; žeton iz `GITHUB_PERSONAL_ACCESS_TOKEN`), `playwright` (preverjanje UI v brskalniku) in lasten `hisniservis`. |
 | [`mcp-server/`](mcp-server/) | Lasten MCP strežnik, prek katerega agent uporablja aplikacijo (6 orodij, 2 vira; račun agenta iz `HISNISERVIS_EMAIL`/`HISNISERVIS_GESLO`). Zagon, orodja in primer: [`mcp-server/README.md`](mcp-server/README.md). |
 | [`docs/specs/`](docs/specs/) | Specifikacijski tok `spec.md` → `plan.md` → `tasks.md` za posamezno funkcionalnost (npr. [001 – zgodovina popravil](docs/specs/001-zgodovina-popravil/), [002 – profil izvajalca](docs/specs/002-profil-izvajalca/)). |
