@@ -23,7 +23,7 @@ test.describe("Objava popravila (US-02, US-03)", () => {
 
     const kartica = page.locator("article.pp-repair-card", { hasText: naslov });
     await expect(kartica).toBeVisible();
-    await expect(kartica.locator(".pp-status")).toHaveText("V_TEKU");
+    await expect(kartica.locator(".pp-status")).toHaveText("ODPRTO");
     await expect(kartica).toContainText("Ogrevanje");
     await expect(kartica).toContainText("Maribor");
     await expect(kartica.getByRole("button", { name: "Uredi" })).toBeVisible();
