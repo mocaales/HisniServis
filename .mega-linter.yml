@@ -39,13 +39,6 @@ REPOSITORY_SEMGREP_RULESETS:
   - p/secrets
   - p/owasp-top-ten
   - .semgrep/agent-bliznjice.yml
-# OCaml 5 v Semgrepu se ob neomejenem skladu (GitHub runner) sesuje s »Failed to
-# allocate signal stack for domain 0«; enak ovoj ima novejša slika MegaLinterja.
-REPOSITORY_SEMGREP_CLI_EXECUTABLE:
-  - sh
-  - -c
-  - 'case "$(ulimit -s)" in unlimited) ulimit -s 65536 ;; esac; exec semgrep "$@"'
-  - semgrep
 REPOSITORY_SEMGREP_ARGUMENTS:
   - --metrics=off
   # Akcije namerno pripenjamo na glavno različico (@vN), enako kot obstoječi cevovod.
