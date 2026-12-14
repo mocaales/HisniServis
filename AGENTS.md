@@ -1,6 +1,6 @@
 # AGENTS.md – HišniServis
 
-Spletna aplikacija, ki povezuje stanovalce z izvajalci hišnih popravil. Monorepo s tremi ločenimi npm projekti: `frontend/` (React 19 + Vite), `backend/` (Node.js + Express 5 + MongoDB/Mongoose, JWT) in `mcp-server/` (MCP strežnik nad API-jem, ADR 0008). Jezik kode, UI, sporočil API-ja, testov in dokumentacije je **slovenščina**.
+Spletna aplikacija, ki povezuje stanovalce z izvajalci hišnih popravil. Monorepo s štirimi ločenimi npm projekti: `frontend/` (React 19 + Vite), `backend/` (Node.js + Express 5 + MongoDB/Mongoose, JWT), `mcp-server/` (MCP strežnik nad API-jem, ADR 0008) in `e2e/` (Playwright E2E testi, ADR 0009). Jezik kode, UI, sporočil API-ja, testov in dokumentacije je **slovenščina**.
 
 ## Ukazi
 
@@ -18,6 +18,7 @@ Node.js 24 (enako kot CI). Vsi ukazi se poganjajo iz korena repozitorija.
 - Lokalna MongoDB: `docker compose up -d mongodb` (replica set, ker izbira ponudbe uporablja transakcije).
 - Backend testi **ne potrebujejo** Dockerja ali `.env`: uporabljajo `mongodb-memory-server` (prvi zagon prenese binarko MongoDB).
 - MCP strežnik: `npm ci --prefix mcp-server`, `npm run lint --prefix mcp-server`, `npm test --prefix mcp-server` (node:test, brez backenda). Zagon in orodja: `mcp-server/README.md`.
+- E2E: `npm ci --prefix e2e`, enkrat `npx --prefix e2e playwright install chromium`, nato `npm test --prefix e2e` (Playwright sam zažene MongoDB v pomnilniku, backend :5051 in frontend :5174; brez `.env` in Dockerja). Posamezen: `npx playwright test tests/03-oddaja-ponudbe.spec.js` v `e2e/`.
 - Posamezen test: `npx vitest run tests/zgodovina.test.js` v mapi `backend/` oziroma `frontend/`.
 
 ## Struktura
@@ -36,9 +37,11 @@ frontend/src/
   pages/            strani (.jsx + .css z isto osnovo imena)
   tests/            Vitest + Testing Library; pomocniki.js (zamenjajFetch)
 mcp-server/src/     MCP strežnik: streznik.js (orodja, viri), odjemalec.js (REST + JWT)
+e2e/                Playwright: tests/*.spec.js (5 tokov), zagon-backenda.js, porocilo.js (komentar PR)
+.mega-linter.yml    MegaLinter (ESLint, JSCPD, Semgrep, Trivy); .megalinter/, .semgrep/, .jscpd.json
 docs/               projektna dokumentacija (glej spodaj)
 deploy/             Dockerfile in nginx za Render
-.github/workflows/  CI/CD cevovod (lint, build, test, deploy)
+.github/workflows/  ci-cd.yml (lint, build, test, e2e, megalinter, deploy), agent-scan.yml (Snyk)
 .claude/            nastavitve agenta, hooki, skills
 ```
 
@@ -74,9 +77,10 @@ Preden oznaniš, da je naloga končana, ali predlagaš commit, **zaženi lint in
 ```bash
 npm run lint --prefix backend && npm test --prefix backend
 npm run lint --prefix frontend && npm test --prefix frontend && npm run build --prefix frontend
+npm test --prefix e2e   # ob spremembi strani, poti ali API-ja, ki ga uporablja UI
 ```
 
-Če kaj pade, popravi in ponovi. Ne utišaj pravil ESLinta (`eslint-disable`) in ne briši ali preskakuj testov (`it.skip`), da bi bil cevovod zelen. Rezultat (število testov) navedi v povzetku.
+Če kaj pade, popravi in ponovi. Ne utišaj pravil ESLinta (`eslint-disable`) in ne briši ali preskakuj testov (`it.skip`, `.only`), da bi bil cevovod zelen – MegaLinter (Semgrep `.semgrep/agent-bliznjice.yml`) te bližnjice, prazen `catch` in »not implemented« zavrne. Rezultat (število testov) navedi v povzetku.
 
 ## Česa ne spreminjaj brez izrecne potrditve uporabnika
 
@@ -85,7 +89,8 @@ npm run lint --prefix frontend && npm test --prefix frontend && npm run build --
 - `.env`, `.env.*` (razen `.env.example`) – skrivnosti; jih tudi **ne beri**.
 - `backend/models/` – sprememba sheme je migracija podatkov v obstoječi bazi (Atlas).
 - `package.json` odvisnosti in `package-lock.json` – nove knjižnice samo s potrditvijo (in ADR, če gre za večjo odločitev).
-- `docs/adr/0001–0008` – sprejete odločitve; spremembo zapiši kot nov ADR.
+- `docs/adr/0001–0009` – sprejete odločitve; spremembo zapiši kot nov ADR.
+- `.mega-linter.yml`, `.megalinter/`, `.semgrep/`, `.jscpd.json` – pravila analize kode (ne rahljaj pragov, da bi PR prešel).
 - `.claude/settings.json`, `.mcp.json` – varnostne omejitve agenta.
 
 ## Varnostne omejitve (`.claude/settings.json`)
@@ -108,6 +113,7 @@ npm run lint --prefix frontend && npm test --prefix frontend && npm run build --
 - `nova-stran` – dodajanje strani v frontend (pot, postavitev, test).
 - `pisanje-testov` – konvencije za Vitest/Supertest/Testing Library.
 - `pisanje-adr` – nov ADR po predlogi v `docs/adr/`.
+- `preverjanje-skladnosti` – po združitvi PR v `main` primerja spremembe s spec in ADR, poročilo v `docs/skladnost/PR-N.md`, neskladja kot issue z oznako `skladnost`.
 
 ## Naučene lekcije
 
@@ -119,4 +125,7 @@ npm run lint --prefix frontend && npm test --prefix frontend && npm run build --
 - Na macOS vrata 5000 zaseda AirPlay (odgovor `403`, `Server: AirTunes`) – za ročno preverjanje API-ja zaženi backend s `PORT=5050` in frontend z `VITE_API_URL=http://localhost:5050`.
 - Playwright MCP teče na Chromiumu (`--browser chromium`), ker namestitev Google Chroma zahteva `sudo`. Brskalnik enkrat namesti z `npx -y playwright@1.66.0-alpha-2026-11-18 install chromium` (različica mora ustrezati `@playwright/mcp@0.0.86`). Posnetki se shranijo v `.playwright-mcp/` v projektu (ignorirano v gitu).
 - Nov MCP strežnik v `.mcp.json` se naloži šele ob ponovnem zagonu Claude Code; za takojšen preizkus uporabi `claude -p "…" --mcp-config .mcp.json --strict-mcp-config --allowedTools "mcp__hisniservis__*"` (primer: `mcp-server/primer-seje.md`).
+- E2E testi odpirajo vrata (5051, 5174) – v peskovniku Claude Code padejo z `listen EPERM` kot backend testi. Drugega uporabnika v testu odpri z `context.newPage()` (`sessionStorage` je ločen po zavihku), ne z `browser.newContext()`, sicer se video ob padcu ne posname.
+- MegaLinter ESLint ne razreši uvozov iz projektnih `node_modules` (ESLint 10, flat config) – `.megalinter/eslint.config.mjs` je zato brez `import`. Kompleksnost je omejena na 25: obstoječi `PregledPopravil` in `PrejetePonudbe` jo presegata, zato ju ob spremembi razdeli na manjše funkcije.
+- Snyk Agent Scan `--ci` zahteva `--dangerously-run-mcp-servers`, zato ga ne uporabljamo; izid oceni `.github/scripts/agent-scan-porocilo.mjs` iz `--json`.
 - Javna točka z neobvezno prijavo (npr. `GET /api/izvajalci/:id`) ne uporablja `preveriJWT` (ta vrne 401), ampak žeton preveri sama in ob napaki uporabnika obravnava kot gosta.

@@ -183,6 +183,19 @@ npm run test:coverage   # testi s poročilom o pokritosti (mapa coverage/)
 
 Backend testi uporabljajo MongoDB v pomnilniku (`mongodb-memory-server`), zato Docker zanje ni potreben.
 
+### E2E testi (Playwright)
+
+Iz korena repozitorija (potrebne so nameščene odvisnosti frontenda in backenda):
+
+```bash
+npm ci --prefix e2e
+npx --prefix e2e playwright install chromium   # enkrat
+npm test --prefix e2e                          # 5 testov v Chromiumu
+npx --prefix e2e playwright show-report e2e/playwright-report   # HTML poročilo
+```
+
+Playwright sam zažene MongoDB v pomnilniku, backend na vratih **5051** in frontend na **5174** (`e2e/playwright.config.js`), zato `backend/.env` in Docker nista potrebna, prava baza pa ostane nedotaknjena. Video, posnetek zaslona in sled neuspelega testa so v `e2e/test-results/`.
+
 ## 7. Preizkus delovanja
 
 1. Odprite `http://localhost:5173`.
