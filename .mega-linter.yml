@@ -1,0 +1,63 @@
+# MegaLinter – analiza kakovosti in varnosti kode (https://megalinter.io)
+# Zagon: job "megalinter" v .github/workflows/ci-cd.yml ob PR v main.
+
+APPLY_FIXES: none
+# Analizira se samo koda, spremenjena glede na main (ESLint dobi le spremenjene datoteke,
+# Semgrep poroča le nove zadetke z --baseline-commit, ki ga nastavi workflow).
+VALIDATE_ALL_CODEBASE: false
+DEFAULT_BRANCH: main
+
+ENABLE_LINTERS:
+  # Kakovost kode: jezika frontenda (JSX) in backenda (JS).
+  - JAVASCRIPT_ES
+  - JSX_ESLINT
+  # Podvojena koda.
+  - COPYPASTE_JSCPD
+  # Varnost kode (+ lastna pravila za bližnjice agentov) in odvisnosti.
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+# Nameščene odvisnosti, rezultati gradnje, generirana poročila in testni primeri pravil.
+FILTER_REGEX_EXCLUDE: '(node_modules/|dist/|build/|coverage/|megalinter-reports/|test-results/|playwright-report/|package-lock\.json|\.semgrep/agent-bliznjice\.js)'
+
+# --- ESLint: potencialne napake in vzdržljivost (.megalinter/eslint.config.mjs) ---
+JAVASCRIPT_ES_RULES_PATH: .megalinter
+JAVASCRIPT_ES_CONFIG_FILE: eslint.config.mjs
+JSX_ESLINT_RULES_PATH: .megalinter
+JSX_ESLINT_CONFIG_FILE: eslint.config.mjs
+
+# --- JSCPD: prag in izključitve v .jscpd.json ---
+COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
+
+# --- Semgrep: varnostna pravila za Node.js/Express/React + lastna pravila ---
+REPOSITORY_SEMGREP_RULESETS:
+  - p/javascript
+  - p/nodejs
+  - p/expressjs
+  - p/react
+  - p/jwt
+  - p/secrets
+  - p/owasp-top-ten
+  - .semgrep/agent-bliznjice.yml
+REPOSITORY_SEMGREP_ARGUMENTS:
+  - --metrics=off
+  # Akcije namerno pripenjamo na glavno različico (@vN), enako kot obstoječi cevovod.
+  - --exclude-rule
+  - yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+
+# --- Trivy: znane ranljivosti v odvisnostih frontenda, backenda (in MCP/E2E) ---
+REPOSITORY_TRIVY_ARGUMENTS:
+  - --scanners
+  - vuln,secret
+  - --severity
+  - HIGH,CRITICAL
+  - --ignore-unfixed
+  - --skip-dirs
+  - "**/node_modules"
+
+# Poročila: komentar na PR in povzetek v zavihku Actions.
+GITHUB_COMMENT_REPORTER: true
+GITHUB_STATUS_REPORTER: true
+GITHUB_STEP_SUMMARY_REPORTER: true
+SHOW_ELAPSED_TIME: true
+PRINT_ALPACA: false

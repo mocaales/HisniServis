@@ -31,3 +31,4 @@ desktop.ini
 
 # Izhod MCP strežnika playwright (posnetki zaslona, dnevniki)
 .playwright-mcp/
+megalinter-reports/

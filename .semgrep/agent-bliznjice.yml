@@ -1,0 +1,72 @@
+# Pogoste bližnjice pri razvoju z agenti (navodilo: vsaj tri ciljna preverjanja).
+# Testni primeri: .semgrep/agent-bliznjice.js, zagon: semgrep --test .semgrep/
+rules:
+  - id: prazen-catch
+    message: >-
+      Prazen catch blok tiho pogoltne napako. Napako obdelaj, zabeleži ali
+      jo posreduj naprej (AGENTS.md: async/await s try/catch in odgovorom 500).
+    severity: ERROR
+    languages: [javascript]
+    metadata:
+      category: agent-bliznjica
+    pattern-either:
+      - pattern: |
+          try { ... } catch ($NAPAKA) {}
+      - pattern: |
+          try { ... } catch {}
+
+  - id: preskoceni-ali-izolirani-test
+    message: >-
+      Preskočen ali izoliran test ($TEST.$NACIN) – cevovod bi bil zelen,
+      ne da bi se vsi testi izvedli. Odstrani .skip/.only/.todo (AGENTS.md).
+    severity: ERROR
+    languages: [javascript]
+    metadata:
+      category: agent-bliznjica
+    pattern-either:
+      - patterns:
+          - pattern: $TEST.$NACIN(...)
+          - metavariable-regex:
+              metavariable: $TEST
+              regex: ^(describe|it|test|suite)$
+          - metavariable-regex:
+              metavariable: $NACIN
+              regex: ^(skip|only|todo|skipIf|runIf)$
+      - patterns:
+          - pattern: $TEST.$SKLOP.$NACIN(...)
+          - metavariable-regex:
+              metavariable: $TEST
+              regex: ^(test|it)$
+          - metavariable-regex:
+              metavariable: $NACIN
+              regex: ^(skip|only|fixme)$
+      - pattern: xit(...)
+      - pattern: xdescribe(...)
+      - pattern: xtest(...)
+
+  - id: nedokoncana-implementacija
+    message: >-
+      Nedokončana implementacija (napaka »not implemented«/TODO). Funkcijo
+      dokončaj ali je ne izpostavljaj.
+    severity: ERROR
+    languages: [javascript]
+    metadata:
+      category: agent-bliznjica
+    patterns:
+      - pattern: throw new $NAPAKA(...)
+      - pattern-regex: (?i)(not\s+implemented|unimplemented|(še\s+)?ni\s+implementiran|todo\s*:|fixme)
+
+  - id: utisan-linter
+    message: >-
+      Komentar eslint-disable utiša linter. Napako popravi namesto utišanja
+      pravila (AGENTS.md: ne utišaj pravil ESLinta).
+    severity: ERROR
+    languages: [generic]
+    paths:
+      include:
+        - "*.js"
+        - "*.jsx"
+        - "*.mjs"
+    metadata:
+      category: agent-bliznjica
+    pattern-regex: eslint-disable

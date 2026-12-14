@@ -1,0 +1,23 @@
+{
+  "threshold": 3,
+  "minTokens": 70,
+  "minLines": 5,
+  "absolute": true,
+  "gitignore": true,
+  "reporters": ["console", "markdown"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/package-lock.json",
+    "**/megalinter-reports/**",
+    "**/test-results/**",
+    "**/playwright-report/**",
+    "**/.git/**",
+    "**/.superpowers/**",
+    "**/.playwright-mcp/**",
+    ".semgrep/agent-bliznjice.js",
+    "docs/wireframes/**"
+  ]
+}
