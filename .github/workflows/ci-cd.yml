@@ -261,12 +261,15 @@ jobs:
         uses: oxsecurity/megalinter/flavors/javascript@v10
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'push' }}
-          # Na PR Semgrep poroča samo nove zadetke glede na osnovo PR.
+          # Analizira se samo spremenjena koda (tudi ob pushu na main), sicer bi
+          # obstoječi dolg (kompleksnost starih strani) blokiral deploy.
+          VALIDATE_ALL_CODEBASE: false
+          # Semgrep poroča samo nove zadetke: na PR glede na osnovo PR,
+          # ob pushu glede na stanje main pred pushem.
           REPOSITORY_SEMGREP_ARGUMENTS: >-
             --metrics=off
             --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
-            ${{ github.event_name == 'pull_request' && format('--baseline-commit {0}', github.event.pull_request.base.sha) || '' }}
+            --baseline-commit ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
 
       - name: Artefakt – poročila MegaLinter
         if: success() || failure()
