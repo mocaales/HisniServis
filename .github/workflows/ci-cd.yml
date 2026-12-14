@@ -48,6 +48,9 @@ jobs:
       - name: Preverba sintakse – MCP strežnik
         run: npm run lint --prefix mcp-server
 
+      - name: Preverba sintakse – E2E
+        run: npm run lint --prefix e2e
+
   build:
     name: build
     runs-on: ubuntu-latest
@@ -165,9 +168,82 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+            e2e/package-lock.json
+
+      - name: Predpomnilnik binarke MongoDB in brskalnika
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/mongodb-binaries
+            ~/.cache/ms-playwright
+          key: e2e-${{ runner.os }}-${{ hashFiles('e2e/package-lock.json') }}
+
+      - name: Namestitev odvisnosti
+        run: |
+          npm ci --prefix frontend
+          npm ci --prefix backend
+          npm ci --prefix e2e
+
+      - name: Namestitev brskalnika Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      # Playwright sam zažene MongoDB v pomnilniku, backend (5051) in frontend (5174).
+      - name: E2E testi
+        working-directory: e2e
+        run: npm test
+
+      - name: Artefakt – videoposnetki neuspelih testov
+        id: posnetki
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-posnetki
+          path: |
+            e2e/test-results/**/*.webm
+            e2e/test-results/**/*.png
+            e2e/test-results/**/trace.zip
+            e2e/playwright-report
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Poročilo za PR
+        if: always() && github.event_name == 'pull_request'
+        working-directory: e2e
+        env:
+          URL_ARTEFAKTA: ${{ steps.posnetki.outputs.artifact-url }}
+          URL_ZAGONA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node porocilo.js test-results/rezultati.json "$URL_ARTEFAKTA" "$URL_ZAGONA" > komentar.md
+          cat komentar.md >> "$GITHUB_STEP_SUMMARY"
+
+      # PR iz forka nima pravice pisanja komentarjev.
+      - name: Komentar na PR
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: e2e
+          path: e2e/komentar.md
+
   deploy:
     name: deploy
-    needs: [lint, build, test]
+    needs: [lint, build, test, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
