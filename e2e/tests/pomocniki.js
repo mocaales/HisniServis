@@ -77,6 +77,13 @@ export async function oddajPonudboPrekApi(request, token, popraviloId, polja = {
   return (await odgovor.json()).ponudba;
 }
 
+export function preberiJson(besedilo) {
+  try {
+    return JSON.parse(besedilo);
+  } catch (napaka) {}
+  return null;
+}
+
 export async function izberiPonudboPrekApi(request, token, ponudbaId) {
   const odgovor = await request.patch(`${API}/api/ponudbe/${ponudbaId}/izberi`, {
     headers: { Authorization: `Bearer ${token}` }
