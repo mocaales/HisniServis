@@ -1,7 +1,7 @@
 name: Pregled konfiguracije agenta
 
-# Snyk Agent Scan pregleda skille in konfiguracijo MCP. Zažene se samo, ko PR v main
-# spremeni datoteke, s katerimi konfiguriramo agenta.
+# NVIDIA SkillSpector statično pregleda skille in konfiguracijo MCP (ADR 0010). Zažene se
+# samo, ko PR v main spremeni datoteke, s katerimi konfiguriramo agenta.
 on:
   pull_request:
     branches: [main]
@@ -11,7 +11,7 @@ on:
       - ".mcp.json"
       - ".github/mcp.json"
       - ".github/workflows/agent-scan.yml"
-      - ".github/scripts/agent-scan-porocilo.mjs"
+      - ".github/scripts/agent-scan-porocilo*.mjs"
 
 permissions:
   contents: read
@@ -21,12 +21,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  AGENT_SCAN_VERSION: "0.7.4"
+  SKILLSPECTOR_VERSION: "2.14.0"
 
 jobs:
   agent-scan:
     name: agent-scan
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: write
@@ -34,38 +35,32 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
 
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
 
-      # Konkretne poti za pregled: konfiguracija MCP in skilli (vsak podimenik s SKILL.md).
-      - name: Seznam pregledanih poti
-        id: poti
-        run: |
-          poti=".mcp.json .claude/skills"
-          [ -f .github/mcp.json ] && poti="$poti .github/mcp.json"
-          echo "poti=$poti" >> "$GITHUB_OUTPUT"
-          echo "Pregledane poti: $poti"
+      - name: Testi ocene pregleda
+        run: node --test .github/scripts/agent-scan-porocilo.test.mjs
 
-      # Brez --dangerously-run-mcp-servers in brez --ci (ta ga zahteva): stdio strežniki se
-      # ne zaženejo in oddaljeni se ne kontaktirajo; standardni vhod je prazen, zato skener
-      # vsako vprašanje za privolitev zavrne. Izid oceni skripta iz JSON izhoda.
-      - name: Snyk Agent Scan
-        id: scan
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-          POTI: ${{ steps.poti.outputs.poti }}
+      # Skenerju podamo samo konkretne datoteke: konfiguracijo MCP in skille.
+      - name: Datoteke za pregled
         run: |
-          if [ -z "$SNYK_TOKEN" ]; then
-            echo "::error::Secret SNYK_TOKEN ni nastavljen (Settings → Secrets and variables → Actions)."
-            echo "koda=manjka-token" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          mkdir pregled
+          git ls-files -z -- .mcp.json .github/mcp.json .claude/skills '*SKILL.md' \
+            | xargs -0 cp --parents -t pregled
+          find pregled -type f | sort
+
+      # Statični pregled (--no-llm): brez žetona in kvote; strežniki MCP se ne zaženejo.
+      # Izid oceni skripta iz JSON, ker skener pri posameznem tveganju HIGH lahko vrne 0.
+      - name: SkillSpector
+        id: scan
+        run: |
           set +e
-          # shellcheck disable=SC2086 # POTI je namerno razdeljen na več argumentov.
-          uvx "snyk-agent-scan@${AGENT_SCAN_VERSION}" scan --json --suppress-mcpserver-io true \
-            $POTI < /dev/null > rezultat.json 2> agent-scan.log
+          uvx --python 3.13 "skillspector@${SKILLSPECTOR_VERSION}" scan pregled \
+            --no-llm --format json --output rezultat.json > agent-scan.log 2>&1
           koda=$?
           set -e
           echo "koda=$koda" >> "$GITHUB_OUTPUT"
@@ -78,21 +73,9 @@ jobs:
           KODA: ${{ steps.scan.outputs.koda }}
           URL_ZAGONA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$KODA" = "manjka-token" ]; then
-            {
-              echo "<!-- agent-scan-porocilo -->"
-              echo "## 🛡️ Snyk Agent Scan – konfiguracija agenta"
-              echo
-              echo "❌ **Pregled ni bil izveden:** secret \`SNYK_TOKEN\` ni nastavljen."
-              echo
-              echo "[Podrobnosti zagona]($URL_ZAGONA)"
-            } > komentar.md
-            echo "izid=1" >> "$GITHUB_OUTPUT"
-          else
-            set +e
-            node .github/scripts/agent-scan-porocilo.mjs rezultat.json "$KODA" "$URL_ZAGONA" > komentar.md
-            echo "izid=$?" >> "$GITHUB_OUTPUT"
-          fi
+          set +e
+          node .github/scripts/agent-scan-porocilo.mjs rezultat.json "$KODA" pregled "$URL_ZAGONA" > komentar.md
+          echo "izid=$?" >> "$GITHUB_OUTPUT"
           cat komentar.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Komentar na PR
@@ -119,6 +102,6 @@ jobs:
           IZID: ${{ steps.porocilo.outputs.izid }}
         run: |
           if [ "$IZID" != "0" ]; then
-            echo "::error::Snyk Agent Scan je našel tveganja ali pregled ni uspel (glej komentar na PR)."
+            echo "::error::Pregled konfiguracije agenta je našel tveganja ali ni uspel (glej komentar na PR)."
             exit 1
           fi

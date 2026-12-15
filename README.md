@@ -18,7 +18,7 @@ HišniServis je spletna aplikacija, ki povezuje stanovalce z izvajalci hišnih p
 - **Zgoščevanje gesel:** bcrypt
 - **Paketni upravljalnik:** npm
 - **Testiranje:** Vitest, Testing Library, Supertest, Playwright (E2E)
-- **Analiza kode:** ESLint, MegaLinter (JSCPD, Semgrep, Trivy), Snyk Agent Scan
+- **Analiza kode:** ESLint, MegaLinter (JSCPD, Semgrep, Trivy), NVIDIA SkillSpector (skilli in MCP)
 - **Razvojna orodja:** Visual Studio Code, Git, GitHub
 
 ## CI/CD cevovod
@@ -32,7 +32,7 @@ Cevovod [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) (GitHub Act
 | **test** | Vitest za frontend (Testing Library, 20 testov) in backend (Supertest + MongoDB v pomnilniku, 32 testov). Poročilo o pokritosti je artefakt `coverage-report`, povzetek pa je v povzetku zagona. Binarka MongoDB je predpomnjena (`actions/cache`). |
 | **e2e** | Pet E2E testov s Playwright (`e2e/`): registracija in prijava, objava popravila, oddaja ponudbe, izbira ponudbe, zaključek in zgodovina. Playwright sam zažene MongoDB v pomnilniku, backend in frontend. Ob padcu se video neuspelega testa naloži kot artefakt `e2e-posnetki`, povezava do njega pa je v komentarju na PR. |
 | **megalinter** | [MegaLinter](https://megalinter.io) po [`.mega-linter.yml`](.mega-linter.yml) na spremenjeni kodi: ESLint (JS/JSX – potencialne napake, kompleksnost), JSCPD (podvajanje, prag 3 %), Semgrep (varnostna pravila za Node.js/Express/React in lastna pravila za bližnjice agentov v [`.semgrep/`](.semgrep/)) in Trivy (ranljive odvisnosti). Rezultat je komentar na PR in artefakt `megalinter-reports`. |
-| **agent-scan** | Ločen workflow [`agent-scan.yml`](.github/workflows/agent-scan.yml) samo ob spremembi `SKILL.md`, `.claude/skills/`, `.mcp.json` ali `.github/mcp.json`: Snyk Agent Scan brez zagona MCP strežnikov; rezultat je komentar na PR. Potrebuje secret `SNYK_TOKEN`. |
+| **agent-scan** | Ločen workflow [`agent-scan.yml`](.github/workflows/agent-scan.yml) samo ob spremembi `SKILL.md`, `.claude/skills/`, `.mcp.json` ali `.github/mcp.json`: [NVIDIA SkillSpector](https://github.com/NVIDIA/SkillSpector) statično pregleda skille in konfiguracijo MCP brez zagona MCP strežnikov, skripta pa preveri še zapisane skrivnosti. Tveganje HIGH/CRITICAL ali nepopoln pregled podre job; rezultat je komentar na PR. Ne potrebuje žetona ([ADR 0010](docs/adr/0010-skillspector-za-pregled-konfiguracije-agenta.md)). |
 | **deploy** | Samo ob pushu na `main` in ko `lint`, `build`, `test`, `e2e` in `megalinter` uspejo. V okolju `production` prenese artefakta iz joba build, ju brez ponovne gradnje zapakira v Docker sliki (`deploy/`), ju objavi na GitHub Container Registry in prek deploy hookov namesti na Render. Na koncu preveri, ali sta frontend in `/api/health` dostopna. |
 
 Namestitev: frontend in backend sta ločeni storitvi Render (Docker slike), podatkovna baza je MongoDB Atlas. Navodila za nastavitev so v [docs/NAMESTITEV-RENDER.md](docs/NAMESTITEV-RENDER.md), lokalni zagon pa v [docs/LOKALNI_ZAGON.md](docs/LOKALNI_ZAGON.md).
