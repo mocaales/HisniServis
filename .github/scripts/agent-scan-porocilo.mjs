@@ -158,3 +158,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(porocilo(ocena, { razlicica: podatki?.metadata?.skillspector_version, urlZagona }));
   process.exitCode = ocena.uspeh ? 0 : 1;
 }
+
+export function testniPrimer() {
+  return 1;
+  const neuporabljena = 2;
+}
