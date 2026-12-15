@@ -23,6 +23,8 @@ FILTER_REGEX_EXCLUDE: '(node_modules/|dist/|build/|coverage/|megalinter-reports/
 # --- ESLint: potencialne napake in vzdržljivost (.megalinter/eslint.config.mjs) ---
 JAVASCRIPT_ES_RULES_PATH: .megalinter
 JAVASCRIPT_ES_CONFIG_FILE: eslint.config.mjs
+# Privzeto samo .js: brez tega bi bile skripte cevovoda (.github/scripts/*.mjs) izpuščene.
+JAVASCRIPT_ES_FILE_EXTENSIONS: [".js", ".mjs", ".cjs"]
 JSX_ESLINT_RULES_PATH: .megalinter
 JSX_ESLINT_CONFIG_FILE: eslint.config.mjs
 
