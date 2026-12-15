@@ -41,7 +41,7 @@ e2e/                Playwright: tests/*.spec.js (5 tokov), zagon-backenda.js, po
 .mega-linter.yml    MegaLinter (ESLint, JSCPD, Semgrep, Trivy); .megalinter/, .semgrep/, .jscpd.json
 docs/               projektna dokumentacija (glej spodaj)
 deploy/             Dockerfile in nginx za Render
-.github/workflows/  ci-cd.yml (lint, build, test, e2e, megalinter, deploy), agent-scan.yml (Snyk)
+.github/workflows/  ci-cd.yml (lint, build, test, e2e, megalinter, deploy), agent-scan.yml (SkillSpector)
 .claude/            nastavitve agenta, hooki, skills
 ```
 
@@ -89,7 +89,7 @@ npm test --prefix e2e   # ob spremembi strani, poti ali API-ja, ki ga uporablja 
 - `.env`, `.env.*` (razen `.env.example`) – skrivnosti; jih tudi **ne beri**.
 - `backend/models/` – sprememba sheme je migracija podatkov v obstoječi bazi (Atlas).
 - `package.json` odvisnosti in `package-lock.json` – nove knjižnice samo s potrditvijo (in ADR, če gre za večjo odločitev).
-- `docs/adr/0001–0009` – sprejete odločitve; spremembo zapiši kot nov ADR.
+- `docs/adr/0001–0010` – sprejete odločitve; spremembo zapiši kot nov ADR.
 - `.mega-linter.yml`, `.megalinter/`, `.semgrep/`, `.jscpd.json` – pravila analize kode (ne rahljaj pragov, da bi PR prešel).
 - `.claude/settings.json`, `.mcp.json` – varnostne omejitve agenta.
 
@@ -127,7 +127,7 @@ npm test --prefix e2e   # ob spremembi strani, poti ali API-ja, ki ga uporablja 
 - Nov MCP strežnik v `.mcp.json` se naloži šele ob ponovnem zagonu Claude Code; za takojšen preizkus uporabi `claude -p "…" --mcp-config .mcp.json --strict-mcp-config --allowedTools "mcp__hisniservis__*"` (primer: `mcp-server/primer-seje.md`).
 - E2E testi odpirajo vrata (5051, 5174) – v peskovniku Claude Code padejo z `listen EPERM` kot backend testi. Drugega uporabnika v testu odpri z `context.newPage()` (`sessionStorage` je ločen po zavihku), ne z `browser.newContext()`, sicer se video ob padcu ne posname.
 - MegaLinter ESLint ne razreši uvozov iz projektnih `node_modules` (ESLint 10, flat config) – `.megalinter/eslint.config.mjs` je zato brez `import`. Kompleksnost je omejena na 25: obstoječi `PregledPopravil` in `PrejetePonudbe` jo presegata, zato ju ob spremembi razdeli na manjše funkcije.
-- Snyk Agent Scan `--ci` zahteva `--dangerously-run-mcp-servers`, zato ga ne uporabljamo; izid oceni `.github/scripts/agent-scan-porocilo.mjs` iz `--json`.
+- SkillSpector (`agent-scan.yml`) lahko vrne izhodno kodo 0, čeprav najde tveganje HIGH (npr. `curl … | bash` v `.mcp.json`), zapisanih žetonov v konfiguraciji MCP pa ne zazna – izid zato oceni `.github/scripts/agent-scan-porocilo.mjs` iz JSON. Ob spremembi skripte zaženi `node --test .github/scripts/agent-scan-porocilo.test.mjs`.
 - Javna točka z neobvezno prijavo (npr. `GET /api/izvajalci/:id`) ne uporablja `preveriJWT` (ta vrne 401), ampak žeton preveri sama in ob napaki uporabnika obravnava kot gosta.
 - MegaLinter uporabljamo v **v10**: v v9 se Semgrep na runnerjih GitHub sesuje (`Failed to allocate signal stack for domain 0`). Trivy pregleda vse `package-lock.json` (ne le spremenjene) – ob najdeni ranljivosti posodobi paket (`npm update <paket> --prefix …`), ne rahljaj `--severity`.
-- Snyk Agent Scan z brezplačnim `SNYK_TOKEN` ima dnevno omejitev analiz (HTTP 429 »Daily usage limit reached«) – to ni napaka konfiguracije; joba pade in komentar na PR navede razlog, zagon ponovi naslednji dan.
+- Snyk Agent Scan ni uporaben: z brezplačnim `SNYK_TOKEN` je že prvi zagon in vseh 10 poskusov v dveh dneh vrnilo HTTP 429 »Daily usage limit reached«, zato smo ga zamenjali s SkillSpectorjem (ADR 0010).
